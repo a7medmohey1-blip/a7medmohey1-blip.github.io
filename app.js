@@ -2,7 +2,57 @@ const $=id=>document.getElementById(id),cats=['Key visuals','Social media','Edit
 $('jobs').innerHTML=['Hive Studio|Jun 2026 — Present','Maven|May 2025 — Apr 2026','Telfaz Agency|May 2023 — Aug 2024','Buzz Integration|Mar 2022 — Jun 2023','Omar Studio|May 2021 — Jan 2022','Leo Burnett|Jan 2021 — Mar 2021'].map(x=>'<div>'+x.replace('|','<em>')+'</em></div>').join('')
 const brands='OBO Mall|Almatar|B-Gate|Yalla Nesafer|Al Rajhi Bank|M|Above and Beyond|Drone|Nestlé|Humane World for Animals|Noug|Qrea|KONE|Algioshy Steel|Fastrack|AUX|Lucente|Scope|SerioPharm|Savola|ROSHN|Isuzu|CS Center|Neurovia AI|S-Class|Elsewedy|Savilera|Seertech|Judi|AIB|Aurora|Italiano|VRcompare|Al Behar|Fresh juice|Fajr|American International Insurance|Health awareness|Frox|Lactel'.split('|')
 for(let i of [21,9,13,5,16,22,11,20,15,26,30,17,2,19,10,24,...Array.from({length:40},(_,j)=>j+1)].filter((x,i,a)=>a.indexOf(x)==i))$('marks').insertAdjacentHTML('beforeend','<img loading="lazy" alt="'+brands[i-1]+'" src="Mark_'+String(i).padStart(2,'0')+'.svg">')
-$('more').onclick=()=>$('more').textContent=$('marks').classList.toggle('all')?'Show fewer −':'Show all 40 logos +'
+// Keep the original grid available as a static view.
+function setupClientMotion(){
+  const grid=$('marks'), toggle=$('more')
+  const logos=Array.from(grid.children)
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  const style=document.createElement('style')
+  style.textContent=`
+    #marks.rolling {display:flex;flex-direction:column;align-items:stretch;gap:clamp(28px,4vw,62px);overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+    #marks .logo-belt{display:flex;width:max-content;animation:clientSlide 78s linear infinite}
+    #marks .logo-belt:last-child{animation-direction:reverse}
+    #marks .logo-set{display:flex;align-items:center;min-width:100vw;justify-content:space-around}
+    #marks.rolling .logo-set img{display:block;width:clamp(88px,9vw,158px);height:clamp(44px,5vw,76px);margin-inline:clamp(16px,2.3vw,48px);object-fit:contain;user-select:none}
+    @keyframes clientSlide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    @media(max-width:760px){#marks .logo-belt{animation-duration:64s}}
+    @media(hover:hover){#marks:hover .logo-belt{animation-play-state:paused}}
+    #marks.held .logo-belt{animation-play-state:paused}
+  `
+  document.head.append(style)
+  function render(gridMode){
+    grid.replaceChildren()
+    grid.classList.toggle('rolling',!gridMode)
+    grid.classList.toggle('all',gridMode)
+    toggle.setAttribute('aria-controls','marks')
+    toggle.textContent=gridMode?'Resume motion →':'Show all 40 logos +'
+    if(gridMode){grid.append(...logos);return}
+    for(let row=0;row<2;row++){
+      const belt=document.createElement('div'),set=document.createElement('div')
+      belt.className='logo-belt'
+      set.className='logo-set'
+      logos.forEach((logo,i)=>{
+        if(i%2!==row)return
+        logo.loading='eager'
+        logo.draggable=false
+        set.append(logo)
+      })
+      const repeat=set.cloneNode(true)
+      repeat.setAttribute('aria-hidden','true')
+      belt.append(set,repeat)
+      grid.append(belt)
+    }
+  }
+  grid.addEventListener('pointerdown',event=>{
+    grid.setPointerCapture(event.pointerId)
+    grid.classList.add('held')
+  })
+  grid.addEventListener('lostpointercapture',()=>grid.classList.remove('held'))
+  toggle.onclick=()=>render(grid.classList.contains('rolling'))
+  render(motion.matches)
+  motion.addEventListener('change',()=>render(motion.matches))
+}
+setupClientMotion()
 let projects,photos,pos,limit
 function show(i){
  pos=(i+photos.length)%photos.length
