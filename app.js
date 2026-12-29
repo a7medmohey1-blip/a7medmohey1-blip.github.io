@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id),cats=['Key visuals','Social media','Editorial','Compositing'],modal=document.querySelector('dialog')
 $('jobs').innerHTML=['Hive Studio|Jun 2026 — Present','Maven|May 2025 — Apr 2026','Telfaz Agency|May 2023 — Aug 2024','Buzz Integration|Mar 2022 — Jun 2023','Omar Studio|May 2021 — Jan 2022','Leo Burnett|Jan 2021 — Mar 2021'].map(x=>'<div>'+x.replace('|','<em>')+'</em></div>').join('')
-const brands='OBO Mall|Almatar|B-Gate|Yalla Nesafer|Al Rajhi Bank|M|Above and Beyond|Drone|Nestlé|Humane World for Animals|Noug|Qrea|KONE|Algioshy Steel|Fastrack|AUX|Lucente|Scope|SerioPharm|Savola|ROSHN|Isuzu|CS Center|Neurovia AI|S-Class|Elsewedy|Savilera|Seertech|Judi|AIB|Aurora|Italiano|VRcompare|Al Behar|Fresh juice|Fajr|American International Insurance|Health awareness|Frox|Lactel'.split('|')
-for(let i of [21,9,13,5,16,22,11,20,15,26,30,17,2,19,10,24,...Array.from({length:40},(_,j)=>j+1)].filter((x,i,a)=>a.indexOf(x)==i))$('marks').insertAdjacentHTML('beforeend','<img loading="lazy" alt="'+brands[i-1]+'" src="Mark_'+String(i).padStart(2,'0')+'.svg">')
+const brands='OBO Mall|Almatar|B-Gate|Yalla Nesafer|Al Rajhi Bank|M|Above and Beyond|Drone||Humane World for Animals|Noug|Qrea|KONE|Algioshy Steel|Fastrack|AUX|Lucente|Scope|SerioPharm|Savola|ROSHN|Isuzu|CS Center|Neurovia AI|S-Class|Elsewedy|Savilera|Seertech|Judi|AIB|Aurora|Italiano|VRcompare|Al Behar|Fresh juice|Fajr|American International Insurance|Health awareness|Frox|Lactel'.split('|')
+for(let i of [21,9,13,5,16,22,11,20,15,26,30,17,2,19,10,24,...Array.from({length:40},(_,j)=>j+1)].filter((x,i,a)=>x!==9&&a.indexOf(x)==i))$('marks').insertAdjacentHTML('beforeend','<img loading="lazy" alt="'+brands[i-1]+'" src="Mark_'+String(i).padStart(2,'0')+'.svg">')
 // Keep the original grid available as a static view.
 function setupClientMotion(){
   const grid=$('marks'), toggle=$('more')
@@ -25,7 +25,7 @@ function setupClientMotion(){
     grid.classList.toggle('rolling',!gridMode)
     grid.classList.toggle('all',gridMode)
     toggle.setAttribute('aria-controls','marks')
-    toggle.textContent=gridMode?'Resume motion →':'Show all 40 logos +'
+    toggle.textContent=gridMode?'Resume motion →':'Show all 39 logos +'
     if(gridMode){grid.append(...logos);return}
     for(let row=0;row<2;row++){
       const belt=document.createElement('div'),set=document.createElement('div')
