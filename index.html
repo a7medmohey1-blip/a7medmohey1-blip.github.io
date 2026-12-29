@@ -65,4 +65,48 @@
   reduced.addEventListener('change',reset)
 })()
 </script>
+<style>
+body,.hero{isolation:isolate}
+.metro-air{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+.hero .metro-air{position:absolute;mask-image:linear-gradient(90deg,#000 30%,transparent 85%);-webkit-mask-image:linear-gradient(90deg,#000 30%,transparent 85%)}
+.metro-air span{position:absolute;width:var(--size);height:var(--size);background:currentColor;border-radius:50%;box-shadow:0 0 7px currentColor;animation:rail-drift var(--period) linear var(--phase) infinite}
+.metro-air span:nth-child(8n){background:#101010;border:1px solid currentColor;width:6px;height:6px}
+@keyframes rail-drift{
+  0%{transform:translate3d(0,0,0);opacity:0}
+  18%{opacity:var(--light)}
+  42%{transform:translate3d(var(--step),0,0)}
+  72%{transform:translate3d(calc(var(--step) + var(--turn)),var(--rise),0);opacity:var(--light)}
+  100%{transform:translate3d(calc(1.7 * var(--step) + var(--turn)),var(--rise),0);opacity:0}
+}
+@media(max-width:700px){.metro-air span:nth-child(n+25){display:none}}
+@media(prefers-reduced-motion:reduce),print{.metro-air{display:none}}
+</style>
+<script>
+(() => {
+  function scatter(parent,total){
+    const field=document.createElement('div')
+    field.className='metro-air'
+    field.setAttribute('aria-hidden','true')
+    for(let i=0;i<total;i++){
+      const dot=document.createElement('span')
+      const dir=i%2?1:-1, step=65+Math.random()*80, turn=step*.5
+      const period=22+Math.random()*14
+      dot.style.cssText=[
+        'left:'+((i*61.8034+Math.random()*4)%100)+'%',
+        'top:'+((i*37.29+Math.random()*8)%100)+'%',
+        'color:'+(i%3?'#ff531d':'#ffe3ca'),
+        '--size:'+(1.5+Math.random()*2)+'px',
+        '--step:'+dir*step+'px','--turn:'+dir*turn+'px',
+        '--rise:'+(i%4<2?-turn:turn)+'px',
+        '--light:'+(0.3+Math.random()*.4),
+        '--period:'+period+'s','--phase:'+(-Math.random()*period)+'s'
+      ].join(';')
+      field.append(dot)
+    }
+    parent.append(field)
+  }
+  scatter(document.body,72)
+  scatter(document.querySelector('.hero'),52)
+})()
+</script>
 </html>
