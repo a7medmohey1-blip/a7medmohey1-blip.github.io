@@ -9,4 +9,60 @@
 <section id="work"><small id="station"></small><h2>SELECTED WORK</h2><div id="tabs"></div><div id="gallery"></div><button id="next">Load more ↓</button></section>
 <footer id="contact"><small>07 &nbsp; / &nbsp; CONTACT</small><h2>LET’S TALK ↗</h2><a href="mailto:a7medmohey1@gmail.com">a7medmohey1@gmail.com</a><a href="tel:+201033922268">+20 103 392 2268</a><a href="#home">Back to top ↑</a></footer></main>
 <dialog aria-label="Project viewer"><button id="closebtn" aria-label="Close">×</button><img id="art" alt=""><div class="controls"><button id="prev" aria-label="Previous">←</button><div id="caption"></div><button id="forward" aria-label="Next">→</button></div></dialog>
-<script src="data.js"></script><script src="app.js?v=motion1"></script></html>
+<script src="data.js"></script><script src="app.js?v=motion1"></script>
+<script>
+// Route 07 — short-lived, eight-direction metro map behind the pointer.
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const layer = document.createElement('div')
+  layer.id = 'metro-trail'
+  layer.setAttribute('aria-hidden','true')
+  layer.style.cssText = 'position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9000;contain:strict'
+  document.body.append(layer)
+  const orange = '#ff5015'
+  let last, count = 0, frame = 0, target
+  function piece(x,y,w,h,color,angle=0,drift=0,duration=660) {
+    const el = document.createElement('span')
+    const turn = 'rotate('+angle+'rad)'
+    el.style.cssText = 'position:absolute;left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;border-radius:99px;background:'+color+';transform-origin:0 50%;pointer-events:none'
+    layer.append(el)
+    el.animate([{opacity:.94,transform:turn},{opacity:0,transform:turn+' translateY('+drift+'px)'}],{duration,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()
+  }
+  function draw(now) {
+    frame = 0
+    const {x,y} = target
+    if (!last || now-last.time>280 || Math.hypot(x-last.x,y-last.y)>460) {
+      last={x,y,time:now}; count=0; return
+    }
+    last.time=now
+    // Snap each short segment to a horizontal, vertical or diagonal track.
+    for(let i=0;i<18;i++) {
+      const dx=x-last.x, dy=y-last.y
+      if(Math.hypot(dx,dy)<24) break
+      const a=Math.round(Math.atan2(dy,dx)*4/Math.PI)*Math.PI/4
+      const u=Math.cos(a),v=Math.sin(a), px=last.x,py=last.y
+      piece(px,py-1,21,2,orange,a)
+      const side=count%2?1:-1
+      piece(px+10*u-4*v*side-1.5,py+10*v+4*u*side-1.5,3,3,count%3?orange:'#fff',a,side*12,470)
+      if(count++%3===0) {
+        piece(px-4.5,py-4.5,9,9,'#fff')
+        piece(px-2.7,py-2.7,5.4,5.4,orange)
+      }
+      last.x+=20*u; last.y+=20*v
+    }
+    while(layer.childElementCount>85) layer.firstChild.remove()
+  }
+  function reset() {
+    cancelAnimationFrame(frame); frame=0; last=null; layer.replaceChildren()
+  }
+  window.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'||e.buttons||reduced.matches||document.querySelector('dialog[open]')) return
+    target={x:e.clientX,y:e.clientY}
+    if(!frame) frame=requestAnimationFrame(draw)
+  },{passive:true})
+  document.documentElement.addEventListener('pointerleave',reset)
+  window.addEventListener('blur',reset)
+  reduced.addEventListener('change',reset)
+})()
+</script>
+</html>
