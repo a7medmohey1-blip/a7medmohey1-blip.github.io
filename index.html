@@ -109,4 +109,39 @@ body,.hero{isolation:isolate}
   scatter(document.querySelector('.hero'),52)
 })()
 </script>
+<style>
+#gallery article{transform-origin:center center}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  #gallery article:not(:focus-within){animation:metroFocus linear both;animation-timeline:view(block 8% 0%)}
+  @keyframes metroFocus{0%,100%{transform:scale(.87);opacity:.42}32%,68%{transform:scale(1);opacity:1}}
+ }
+ @supports not (animation-timeline:view()){
+  #gallery article{transition:transform .55s ease,opacity .5s ease}
+  #gallery article.approaching:not(:focus-within){transform:scale(.89);opacity:.55}
+ }
+}
+</style>
+<script>
+(() => {
+ const gallery=document.getElementById('gallery')
+ const next=document.getElementById('next')
+ const zoom=!CSS.supports('animation-timeline:view()') && 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+  entries.forEach(e=>e.target.classList.toggle('approaching',!e.isIntersecting))
+ },{rootMargin:'-12% 0px -12% 0px'}):null
+ const rebuild=new MutationObserver(refresh)
+ function refresh(){
+  rebuild.disconnect()
+  if(zoom)zoom.disconnect()
+  while(!next.hidden){
+   const before=gallery.childElementCount
+   next.click()
+   if(gallery.childElementCount===before)break
+  }
+  if(zoom)Array.from(gallery.children).forEach(card=>zoom.observe(card))
+  rebuild.observe(gallery,{childList:true})
+ }
+ refresh()
+})()
+</script>
 </html>
