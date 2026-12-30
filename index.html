@@ -144,4 +144,64 @@ body,.hero{isolation:isolate}
  refresh()
 })()
 </script>
+<style>
+#modeRail{display:flex;gap:18px;align-items:center;margin:0 0 24px;padding:14px 0;border-bottom:1px solid #ffffff26;font:700 11px M,sans-serif;letter-spacing:.08em}
+#modeRail[hidden],#gallery:not(.feature) .story,#gallery.feature article>h3,#gallery.feature article>p{display:none}
+#modeRail span{margin-right:auto;color:#bbb}#modeRail button,.openStory{background:none;border:0;padding:10px 0;color:#bbb;font:inherit;cursor:pointer}#modeRail button[aria-pressed=true],#modeRail button:hover,.story .openStory{color:#ff632e}
+#gallery.feature{display:block;counter-reset:item}
+#gallery.feature article{display:grid;grid-template-columns:2.15fr 1fr;gap:5%;align-items:center;padding:clamp(26px,5vw,90px) 0;counter-increment:item;--side:1}
+#gallery.feature article:nth-child(even){grid-template-columns:1fr 2.15fr;--side:-1}
+#gallery.feature article:nth-child(even) .row{grid-column:2;grid-row:1}
+#gallery.feature .row{width:100%;min-width:0;overflow:hidden;aspect-ratio:16/9;background:#191919}
+#gallery.feature .image,#gallery.feature .image img{width:100%;height:100%;object-fit:contain}
+.story{min-width:0}.story small{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #ffffff33;padding-bottom:15px;color:#ff642e;font:700 12px M,sans-serif;letter-spacing:.04em}
+.story small:after{content:counter(item,decimal-leading-zero);color:#fff9ef;font:700 20px B,sans-serif}
+#gallery .story h3{font:700 clamp(34px,4.2vw,88px)/.99 B,sans-serif;margin:24px 0 13px;letter-spacing:-.02em;text-transform:uppercase}
+#gallery .story p{font:400 clamp(14px,1.06vw,20px)/1.6 M,sans-serif;color:#c3c1bd;margin:0 0 14px}
+.story .openStory{font:700 13px M,sans-serif;border-bottom:2px solid currentColor}.openStory:hover{color:#fff}
+@media(max-width:800px){#gallery.feature article:nth-child(n){display:flex;flex-direction:column;gap:18px;align-items:stretch}#gallery .story h3{margin:14px 0 8px}#modeRail{gap:12px;font-size:10px}}
+@media(prefers-reduced-motion:no-preference){
+@keyframes enterLetter{from{opacity:0;transform:translateY(65%) rotate(5deg)}to{opacity:1;transform:none}}
+@keyframes boardIn{from{clip-path:inset(0 48%);opacity:.25}to{clip-path:inset(0);opacity:1}}
+@keyframes detailIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.hero h1 i{display:inline-block;font:inherit;animation:enterLetter .65s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(var(--l)*46ms)}
+#gallery.feature article.arrive .row{animation:boardIn .78s cubic-bezier(.22,.8,.26,1) both}
+#gallery.feature article.arrive .story>*{animation:detailIn .56s ease-out both;animation-delay:.1s}
+#gallery.feature article.arrive .story h3{animation-delay:.18s}#gallery.feature article.arrive .story p{animation-delay:.26s}#gallery.feature article.arrive .openStory{animation-delay:.34s}
+#gallery.feature .row img{transition:transform .65s cubic-bezier(.22,.8,.26,1)}#gallery.feature .image:hover img{transform:scale(1.045)}
+#work h2,#clients h2,#profile h2{animation:detailIn .7s ease-out both;animation-timeline:view();animation-range:entry 0% entry 100%}
+}
+</style>
+<script>
+(()=>{
+ const title=document.querySelector('.hero h1');let idx=0
+ title.setAttribute('aria-label','Ahmed Mohey')
+ for(const n of [...title.childNodes])if(n.nodeType===3)n.replaceWith(...Array.from(n.textContent,ch=>{let i=document.createElement('i');i.textContent=ch;i.style.setProperty('--l',idx++);return i}))
+ const gallery=document.getElementById('gallery'),rail=document.createElement('div')
+ rail.id='modeRail';rail.innerHTML='<span></span><button type="button">Showcase</button><button type="button">Grid</button>'
+ gallery.before(rail)
+ const switches=rail.querySelectorAll('button');let feature=true
+ const observer=new IntersectionObserver(items=>items.forEach(e=>{if(e.isIntersecting){e.target.classList.add('arrive');observer.unobserve(e.target)}}),{threshold:.07})
+ function layout(){
+ const kv=document.querySelector('#tabs button').getAttribute('aria-pressed')==='true'
+ rail.hidden=!kv;gallery.classList.toggle('feature',kv&&feature);observer.disconnect()
+ switches.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?feature:!feature)))
+ if(!kv)return
+ const cards=[...gallery.children];rail.firstChild.textContent=cards.length+' PROJECTS'
+ cards.forEach(card=>{
+ if(!card.querySelector('.story')){
+ const story=document.createElement('div');story.className='story'
+ const [brand,...rest]=card.querySelector('h3').textContent.replace('↗','').trim().split(' / ')
+ story.innerHTML='<small></small><h3></h3><p></p><button type="button" class="openStory">View project ↗</button>'
+ story.children[0].textContent=brand;story.children[1].textContent=rest.join(' / ')||brand
+ story.children[2].textContent=card.querySelector('p')?.textContent||''
+ story.lastChild.onclick=()=>card.querySelector('.image').click();card.append(story)
+ }
+ card.classList.remove('arrive');if(feature)observer.observe(card)
+ })
+ }
+ switches.forEach((b,i)=>b.onclick=()=>{feature=i===0;layout()});new MutationObserver(layout).observe(gallery,{childList:true});layout()
+ const art=document.getElementById('art');art.addEventListener('load',()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)art.animate([{opacity:.35,transform:'scale(.955)'},{opacity:1,transform:'scale(1)'}],{duration:380,easing:'ease-out'})})
+})()
+</script>
 </html>
